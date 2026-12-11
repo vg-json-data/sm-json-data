@@ -539,7 +539,7 @@ def process_req_speed_state(req, states, err_fn):
             if not states.issubset(["shinecharging", "shinecharged"]):
                 err_fn(f"shineChargeFrames requirement while not in shinecharged state: {req}")
         elif "useFlashSuit" in req:
-            states = {"shinecharged"}
+            states = {"preshinespark"}
         elif "shinespark" in req:
             if not states.issubset(["shinecharging", "shinecharged", "shinespark", "preshinespark"]):
                 err_fn(f"shinespark requirement while not in shinecharging/shinecharged/shinespark state: {req}")
