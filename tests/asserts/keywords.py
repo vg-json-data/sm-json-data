@@ -595,7 +595,6 @@ def check_speed_states(strat, err_fn):
                 err_fn(f"startsWithShineCharge should not be used with entranceCondition {keys} that is incompatible with being shinecharged")
             if keys.intersection(["comeInWithGMode"]) and strat["entranceCondition"]["comeInWithGMode"]["mode"] in ["any", "direct"]:
                 err_fn(f"G-Mode Strat that startsWithShineCharge must be Indirect-only")
-            #err_fn("startsWithShineCharge should not be combined with an entranceCondition")
             states = {"shinecharged"}
     elif strat.get("startsWithShineCharge") is True:
         states = {"shinecharged"}
