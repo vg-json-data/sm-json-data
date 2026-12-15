@@ -570,7 +570,7 @@ def check_speed_states(strat, err_fn):
     #   "shinecharging": just gained a shinecharge, still valid to convert to "blue" (via canTemporaryBlue)
     #   "shinecharged": gained a shinecharge earlier, no longer valid to convert to "blue"
     #   "shinespark": performed a shinespark, valid to continue with additional "shinespark" requirements
-    #   "preshinespark": expecting a subsequent shinespark requirement (e.g. after comeInWithSpark or useFlashSuit)
+    #   "preshinespark": expecting a subsequent shinespark requirement (e.g. after comeInWithSpark)
     #   "blue": gained blue in some way, e.g. getBlueSpeed, speedball, comeInBlueSpinning, etc.
     #
     # States are represented as a set of strings, representing possible states, since different branches of
@@ -589,7 +589,13 @@ def check_speed_states(strat, err_fn):
                                 "comeInBlueSpinning", "comeInBlueSpaceJumping"]):
             states = {"blue"}
         if strat.get("startsWithShineCharge") is True:
-            err_fn("startsWithShineCharge should not be combined with an entranceCondition")
+            if states.intersection(["shinecharging", "shinecharged", "preshinespark", "shinespark"]):
+                err_fn(f"startsWithShineCharge should not be used with entranceCondition that already provides a shinecharge or shinespark state: {keys}")
+            if keys.intersection(["comeInWithTemporaryBlue", "comeInWithRMode"]):
+                err_fn(f"startsWithShineCharge should not be used with entranceCondition {keys} that is incompatible with being shinecharged")
+            if keys.intersection(["comeInWithGMode"]) and strat["entranceCondition"]["comeInWithGMode"]["mode"] in ["any", "direct"]:
+                err_fn(f"G-Mode Strat that startsWithShineCharge must be Indirect-only")
+            states = {"shinecharged"}
     elif strat.get("startsWithShineCharge") is True:
         states = {"shinecharged"}
     
@@ -603,14 +609,18 @@ def check_speed_states(strat, err_fn):
         if "leaveShinecharged" in keys:
             if not states.issubset({"shinecharging", "shinecharged"}):
                 err_fn("leaveShinecharged missing requirements to gain shinecharge")
+            if strat.get("endsWithShineCharge") is True:
+                err_fn("endsWithShineCharge should not be combined with leaveShinecharged")
         if "leaveWithTemporaryBlue" in keys:
             if not states.issubset({"shinecharging", "blue"}):
                 err_fn("leaveWithTemporaryBlue missing requirements to gain blue")
+            if strat.get("endsWithShineCharge") is True:
+                err_fn("endsWithShineCharge should not be combined with leaveWithTemporaryBlue")
         if "leaveWithSpark" in keys:
             if states != {"shinespark"}:
                 err_fn("leaveWithSpark missing shinespark requirement")
-        if strat.get("endsWithShineCharge") is True:
-            err_fn("endsWithShineCharge should not be combined with an exitCondition")
+            if strat.get("endsWithShineCharge") is True:
+                err_fn("endsWithShineCharge should not be combined with leaveWithSpark")
     elif strat.get("endsWithShineCharge") is True:
         if not states.issubset({"shinecharging", "shinecharged"}):
             err_fn("endsWithShineCharge missing requirements to gain shinecharge")
